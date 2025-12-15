@@ -7,10 +7,7 @@ import Show from '@/components/Show'
 import {
   Select,
   SelectContent,
-  SelectGroup,
-  SelectLabel,
   SelectItem,
-  SelectSeparator,
   SelectValue,
   SelectTrigger,
 } from '@/components/ui/select'
@@ -60,10 +57,14 @@ const Popup: React.FC = () => {
       if (!chrome) return
 
       const { selectModel, getKeyModel } = useChromeStorage()
+      const savedModel = await selectModel()
+      setModel(savedModel)
+      setSelectedModel(savedModel)
 
-      setModel(await selectModel())
-      setSelectedModel(await selectModel())
-      setApikey((await getKeyModel(await selectModel())).apiKey)
+      if (savedModel) {
+        const keyModel = await getKeyModel(savedModel)
+        setApikey(keyModel?.apiKey ?? null)
+      }
 
       setIsLoaded(true)
     }
@@ -85,7 +86,7 @@ const Popup: React.FC = () => {
     <div className="relative p-4 w-[350px] bg-background">
       <Show show={isLoaded}>
         <div className="">
-          <div className="w-full  h-20 overflow-hidden ">
+          <div className="w-full h-20 overflow-hidden">
             <img
               className="mx-auto h-20 w-auto"
               src={leetCode}
@@ -94,11 +95,11 @@ const Popup: React.FC = () => {
             />
           </div>
           <div className="text-center">
-            <h1 className=" font-bold text-3xl text-white">
-              LeetCode <span className="text-whisperOrange">Whisper</span>
+            <h1 className="font-bold text-3xl text-white">
+              CodeWired <span className="text-blue-500">AI</span>
             </h1>
             <p className="text-sm text-muted-foreground">
-              Your Companion to Beat LeetCode!
+              Learn through guided problem-solving
             </p>
           </div>
           <form
@@ -106,83 +107,79 @@ const Popup: React.FC = () => {
             className="mt-10 flex flex-col gap-2 w-full"
           >
             <div className="space-y-2">
-              <label htmlFor="text" className="text-xs text-muted-foreground">
-                select a model
-              </label>
               <Select
                 onValueChange={(v: ValidModel) => heandelModel(v)}
                 value={selectedModel}
               >
-                <SelectTrigger className="w-full">
-                  <SelectValue placeholder="Select a model" />
+                <SelectTrigger>
+                  <SelectValue placeholder="Select Gemini Model" />
                 </SelectTrigger>
                 <SelectContent>
-                  <SelectGroup>
-                    <SelectLabel>Model</SelectLabel>
-                    <SelectSeparator />
-                    {VALID_MODELS.map((modelOption) => (
-                      <SelectItem
-                        key={modelOption.name}
-                        value={modelOption.name}
-                      >
-                        {modelOption.display}
-                      </SelectItem>
-                    ))}
-                  </SelectGroup>
+                  {VALID_MODELS.map((model) => (
+                    <SelectItem key={model.name} value={model.name}>
+                      {model.display}
+                    </SelectItem>
+                  ))}
                 </SelectContent>
               </Select>
-            </div>
-            <div className="space-y-2">
-              <label htmlFor="text" className="text-xs text-muted-foreground">
-                API Key {model ? `for ${model}` : ''}
-              </label>
+
               <HideApiKey
-                value={apikey || ''}
-                onChange={(e) => setApikey(e.target.value)}
-                placeholder="Enter OpenAI API Key"
                 disabled={!model}
-                required
+                value={apikey ?? ''}
+                onChange={(e) => setApikey(e.target.value)}
+                placeholder="Enter your Gemini API Key"
               />
-            </div>
-            <Button disabled={isloading} type="submit" className="w-full mt-2">
-              save API Key
-            </Button>
-          </form>
-          {submitMessage ? (
-            <div
-              className="mt-2 text-center text-sm text-muted-foreground flex items-center justify-center p-2 rounded-sm"
-              style={{
-                color: submitMessage.state === 'error' ? 'red' : 'green',
-                border:
-                  submitMessage.state === 'error'
-                    ? '1px solid red'
-                    : '1px solid green',
-                backgroundColor:
-                  submitMessage.state === 'error'
-                    ? 'rgba(255, 0, 0, 0.1)'
-                    : 'rgba(0, 255, 0, 0.1)',
-              }}
-            >
-              {submitMessage.state === 'error' ? (
-                <p className="text-red-500">{submitMessage.message}</p>
-              ) : (
-                <p className="text-green-500">{submitMessage.message}</p>
+
+              {model && (
+                <div className="text-xs text-muted-foreground bg-blue-50 dark:bg-blue-950 p-2 rounded">
+                  💡 <strong>Tip:</strong> Flash Lite is fastest for quick hints,
+                  Flash is balanced, Pro is best for complex problems.
+                </div>
               )}
             </div>
-          ) : (
-            ''
-          )}
-          <div className="mt-7 flex items-center justify-center">
-            <p className="text-sm">
-              Want more features?&nbsp;
-              <a
-                href="https://github.com/piyushgarg-dev/leetcode-whisper-chrome-extension/issues/new"
-                className="text-blue-500 hover:underline"
-                target="_blank"
+
+            <Button disabled={isloading} type="submit">
+              {isloading ? 'Saving...' : 'Save API Key'}
+            </Button>
+
+            <Button
+              type="button"
+              variant="outline"
+              size="small"
+              onClick={async () => {
+                const { clearAll } = useChromeStorage()
+                await clearAll()
+                setApikey('')
+                setModel(null)
+                setSelectedModel(undefined)
+                alert('All data cleared! Please re-enter your API key.')
+              }}
+              className="text-xs"
+            >
+              🔄 Clear All Data
+            </Button>
+
+            {submitMessage && (
+              <div
+                className={`mt-2 text-sm ${submitMessage.state === 'success'
+                  ? 'text-green-500'
+                  : 'text-red-500'
+                  }`}
               >
-                Request a feature!
-              </a>
-            </p>
+                {submitMessage.message}
+              </div>
+            )}
+          </form>
+
+          <div className="mt-7 text-center text-sm text-muted-foreground">
+            <a
+              href="https://makersuite.google.com/app/apikey"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="hover:text-blue-500"
+            >
+              Get your Gemini API key here
+            </a>
           </div>
         </div>
       </Show>

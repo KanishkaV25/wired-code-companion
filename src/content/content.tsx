@@ -64,7 +64,7 @@ interface ChatBoxProps {
   }
   model: ValidModel
   apikey: string
-  heandelModel: (v: ValidModel) => void
+  handleModel: (v: ValidModel) => void
   selectedModel: ValidModel | undefined
 }
 
@@ -73,12 +73,12 @@ const ChatBox: React.FC<ChatBoxProps> = ({
   visible,
   model,
   apikey,
-  heandelModel,
+  handleModel,
   selectedModel,
 }) => {
   const [value, setValue] = React.useState('')
   const [chatHistory, setChatHistory] = React.useState<ChatHistory[]>([])
-  const [priviousChatHistory, setPreviousChatHistory] = React.useState<
+  const [previousChatHistory, setPreviousChatHistory] = React.useState<
     ChatHistory[]
   >([])
   const [isResponseLoading, setIsResponseLoading] =
@@ -176,7 +176,7 @@ const ChatBox: React.FC<ChatBoxProps> = ({
         content: error.message,
       }
       await saveChatHistory(problemName, [
-        ...priviousChatHistory,
+        ...previousChatHistory,
         { role: 'user', content: value },
         errorMessage,
       ])
@@ -194,7 +194,7 @@ const ChatBox: React.FC<ChatBoxProps> = ({
         content: success,
       }
       await saveChatHistory(problemName, [
-        ...priviousChatHistory,
+        ...previousChatHistory,
         { role: 'user', content: value },
         res,
       ])
@@ -304,7 +304,7 @@ const ChatBox: React.FC<ChatBoxProps> = ({
                   <DropdownMenuSubContent>
                     <DropdownMenuRadioGroup
                       value={selectedModel}
-                      onValueChange={(v) => heandelModel(v as ValidModel)}
+                      onValueChange={(v) => handleModel(v as ValidModel)}
                     >
                       {VALID_MODELS.map((modelOption) => (
                         <DropdownMenuRadioItem
@@ -533,7 +533,7 @@ const ContentPage: React.FC = () => {
     setApiKey(apiKey)
   })()
 
-  const heandelModel = (v: ValidModel) => {
+  const handleModel = (v: ValidModel) => {
     if (v) {
       const { setSelectModel } = useChromeStorage()
       setSelectModel(v)
@@ -594,7 +594,7 @@ const ContentPage: React.FC = () => {
                       </p>
                       <p>you can select another models</p>
                       <Select
-                        onValueChange={(v: ValidModel) => heandelModel(v)}
+                        onValueChange={(v: ValidModel) => handleModel(v)}
                         value={selectedModel}
                       >
                         <SelectTrigger className="w-56">
@@ -628,7 +628,7 @@ const ContentPage: React.FC = () => {
           context={{ problemStatement }}
           model={modal}
           apikey={apiKey}
-          heandelModel={heandelModel}
+          handleModel={handleModel}
           selectedModel={selectedModel}
         />
       )}

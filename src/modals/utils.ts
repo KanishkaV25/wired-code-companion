@@ -43,6 +43,10 @@ export const generateObjectResponce = async ({
         role: 'system',
         content: `extractedCode (this code is writen by user): ${extractedCode}`,
       },
+      {
+        role: 'system',
+        content: `CRITICAL: You must respond with ONLY valid JSON. Do not use markdown code blocks, backticks, or any formatting. Return pure JSON only.`,
+      },
       ...messages,
       { role: 'user', content: prompt },
     ],

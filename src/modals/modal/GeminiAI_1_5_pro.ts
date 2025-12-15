@@ -7,8 +7,8 @@ import { createGoogleGenerativeAI } from '@ai-sdk/google'
 import { generateObjectResponce } from '../utils'
 import { VALID_MODELS } from '@/constants/valid_modals'
 
-export class GeminiAI_1_5_pro implements ModalInterface {
-  name = 'gemini_1.5_pro'
+export class GeminiAI_2_5_Flash_Lite implements ModalInterface {
+  name = 'gemini_2_5_flash_lite'
   private apiKey: string = ''
 
   init(apiKey: string) {

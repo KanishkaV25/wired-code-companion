@@ -1,11 +1,21 @@
 {
   "manifest_version": 3,
-  "name": "LeetCode Whisper",
-  "version": "1.0.0",
-  "description": "Chrome extension providing AI-driven hints on LeetCode problems. Get step-by-step help to boost problem-solving skills effectively.",
-  "permissions": ["storage"],
+  "name": "LeetCode Guider - AI Learning Assistant",
+  "version": "2.0.0",
+  "description": "Transform your LeetCode practice with AI-powered hints, code review, and progress tracking. Learn through guided problem-solving, not just solutions.",
+  "permissions": [
+    "activeTab",
+    "storage",
+    "scripting",
+    "tabs"
+  ],
+  "host_permissions": [
+    "https://leetcode.com/*",
+    "https://api.leetcode.com/*"
+  ],
   "action": {
-    "default_popup": "index.html"
+    "default_popup": "index.html",
+    "default_title": "LeetCode Guider"
   },
   "icons": {
     "16": "icons/icon16.png",
@@ -13,14 +23,28 @@
     "48": "icons/icon48.png",
     "128": "icons/icon128.png"
   },
-
   "content_scripts": [
     {
-      "js": ["src/content.tsx"],
-      "matches": ["https://leetcode.com/problems/*"]
+      "js": [
+        "src/content.tsx"
+      ],
+      "matches": [
+        "https://leetcode.com/problems/*"
+      ],
+      "run_at": "document_end"
     }
   ],
   "background": {
     "service_worker": "src/background.js"
-  }
+  },
+  "web_accessible_resources": [
+    {
+      "resources": [
+        "landing.html"
+      ],
+      "matches": [
+        "<all_urls>"
+      ]
+    }
+  ]
 }
